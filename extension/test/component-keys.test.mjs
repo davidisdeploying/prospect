@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {JSDOM} from 'jsdom';
+global.self = global;
+await import('../src/adapters/linkedin.js');
+const doc = new JSDOM(readFileSync(new URL('./fixtures/linkedin-componentkeys-4470162886.html', import.meta.url),'utf8')).window.document;
+assert.equal(doc.querySelector('[data-sdui-component]'), null);
+const result = global.ProspectAdapters.linkedin.parse(doc,'https://www.linkedin.com/jobs/view/4470162886/?alternateChannel=search',{capturedAt:'2026-10-13T02:56:49.493Z'});
+for (const [key,value] of Object.entries({role:'Data Center Technician- Houston',company:'Meta',location:'Garland, TX',comp:'$70990/yr - $83990/yr',employment_type:'full_time',workplace_type:'on_site',posted_at:'2026-09-29',job_id:'4470162886'})) assert.equal(result.fields[key],value,key);
+assert.ok(result.fields.description.includes('IC2 Data Center Technician'));
+assert.ok(result.fields.description.includes('Minimum Qualifications'));
+assert.equal(result.fields.salary_min,70990);
+assert.equal(result.fields.salary_max,83990);
+assert.deepEqual(result.missing,[]);
+console.log('Live Meta posting componentkey regression passed');
